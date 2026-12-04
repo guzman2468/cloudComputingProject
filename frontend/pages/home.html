@@ -6,6 +6,10 @@
     <meta name="theme-color" content="#090909" />
     <title>Home | MavChat</title>
     <link rel="stylesheet" href="/static/pages/home.css?v=attachments2" />
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/npm/emoji-picker-element@^1/index.js">
+    </script>
   </head>
   <body>
     <header class="site-header">
@@ -99,6 +103,13 @@
             <form class="message-composer" id="message-form">
               <input id="message-input" type="text" placeholder="Message..." autocomplete="off" aria-label="Message" />
               <input id="attachment-input" class="visually-hidden" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" />
+	      <!-- start of emoji additions-->
+	      <button type="button" id="emoji-button" class="composer-icon"
+		      aria-label="Open emoji picker">
+		😀
+	      </button>
+	      <emoji-picker id="emoji-picker"></emoji-picker>
+	       <!-- end of emoji additions-->
               <button class="composer-icon" id="attachment-button" type="button" aria-label="Add image" title="Add JPG, JPEG, or PNG image"><i data-lucide="plus"></i></button>
               <button class="send-button" id="send-button" type="submit" aria-label="Send message"><i data-lucide="send"></i></button>
             </form>
@@ -204,5 +215,31 @@
     <script>
       lucide.createIcons();
     </script>
+
+     <!-- emoji picker event code -->
+    <script>
+      const picker = document.querySelector('#emoji-picker');
+      const emojiButton = document.querySelector('#emoji-button');
+      const input = document.querySelector('#message-input');
+
+      // Toggle picker visibility
+      emojiButton.addEventListener('click', () => {
+          picker.classList.toggle('visible');
+      });
+
+      // Insert selected emoji
+      picker.addEventListener('emoji-click', event => {
+          const emoji = event.detail.unicode;
+
+          const start = input.selectionStart;
+          const end = input.selectionEnd;
+
+          input.setRangeText(emoji, start, end, 'end');
+          input.focus();
+
+          picker.classList.remove('visible');
+      });
+    </script>
+</body>
   </body>
 </html>

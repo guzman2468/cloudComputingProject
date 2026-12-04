@@ -15,6 +15,7 @@ ALLOWED_ATTACHMENT_TYPES = {
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",
     ".png": "image/png",
+    ".mp4": "video/mp4",
 }
 
 
@@ -47,7 +48,7 @@ def validate_attachment(filename: str, content_type: str, size: int) -> tuple[st
     jpeg_types = {"image/jpeg", "image/jpg"}
     valid_type = normalized_type in jpeg_types if extension in {".jpg", ".jpeg"} else normalized_type == expected_type
     if not expected_type or not valid_type:
-        raise ValueError("Supported attachments are JPG, JPEG, and PNG files")
+        raise ValueError("Supported attachments are JPG, JPEG, PNG, and MP4 files")
     if size < 1 or size > MAX_ATTACHMENT_SIZE:
         raise ValueError("Attachments must be smaller than 25 MB")
     return extension, expected_type

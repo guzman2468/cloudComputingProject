@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const attachmentStatus = document.querySelector("#attachment-status");
   const attachmentPreview = document.querySelector("#attachment-preview");
   const attachmentPreviewImage = document.querySelector("#attachment-preview-image");
+  const attachmentPreviewVideo = document.querySelector("#attachment-preview-video");
   const attachmentPreviewName = document.querySelector("#attachment-preview-name");
   const attachmentViewer = document.querySelector("#attachment-viewer");
   const attachmentViewerImage = document.querySelector("#attachment-viewer-image");
@@ -54,7 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedAttachment = null;
   let selectedAttachmentUrl = null;
   const MAX_ATTACHMENT_SIZE = 25 * 1024 * 1024;
-  const ALLOWED_ATTACHMENT_TYPES = new Set(["image/jpeg", "image/jpg", "image/png"]);
+    const ALLOWED_ATTACHMENT_TYPES = new Set(["image/jpeg", "image/jpg", "image/png", "video/mp4"]);
 
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;",
@@ -97,6 +98,10 @@ document.addEventListener("DOMContentLoaded", () => {
     attachmentInput.value = "";
     attachmentStatus.textContent = "";
     attachmentPreview.hidden = true;
+    attachmentPreviewVideo.pause();
+    attachmentPreviewVideo.removeAttribute("src");
+    attachmentPreviewVideo.load();
+    attachmentPreviewVideo.hidden = true;
     if (selectedAttachmentUrl) URL.revokeObjectURL(selectedAttachmentUrl);
     selectedAttachmentUrl = null;
     document.querySelector("#active-avatar").textContent = "?";
@@ -138,7 +143,12 @@ document.addEventListener("DOMContentLoaded", () => {
             ? `<div class="message-attachment attachment-unavailable">📎 ${escapeHtml(message.attachment.filename)} <span class="attachment-note">(file unavailable)</span></div>`
             : (message.attachment.content_type === "application/pdf"
               ? `<a class="message-attachment" href="${escapeHtml(message.attachment.url)}" target="_blank" rel="noopener">📄 ${escapeHtml(message.attachment.filename)}</a>`
-              : `<button class="message-attachment image-attachment" type="button" data-image-url="${escapeHtml(message.attachment.url)}" data-download-url="${escapeHtml(message.attachment.download_url)}" data-image-name="${escapeHtml(message.attachment.filename)}"><img src="${escapeHtml(message.attachment.url)}" alt="${escapeHtml(message.attachment.filename)}" loading="lazy" /><span>${escapeHtml(message.attachment.filename)}</span></button>`
+              : (message.attachment.content_type === "video/mp4"
+  ? `<video class="message-attachment" controls preload="metadata">
+       <source src="${escapeHtml(message.attachment.url)}" type="video/mp4">
+       Your browser does not support video playback.
+     </video>`
+  : `<button class="message-attachment image-attachment" type="button" data-image-url="${escapeHtml(message.attachment.url)}" data-download-url="${escapeHtml(message.attachment.download_url)}" data-image-name="${escapeHtml(message.attachment.filename)}"><img src="${escapeHtml(message.attachment.url)}" alt="${escapeHtml(message.attachment.filename)}" loading="lazy" /><span>${escapeHtml(message.attachment.filename)}</span></button>`)
             )
         ) : "";
         return `<div class="message-row ${sent ? "sent" : "received"}">
@@ -574,6 +584,10 @@ document.addEventListener("DOMContentLoaded", () => {
     attachmentInput.value = "";
     selectedAttachment = null;
     attachmentPreview.hidden = true;
+    attachmentPreviewVideo.pause();
+    attachmentPreviewVideo.removeAttribute("src");
+    attachmentPreviewVideo.load();
+    attachmentPreviewVideo.hidden = true;
     attachmentStatus.textContent = "";
     if (selectedAttachmentUrl) URL.revokeObjectURL(selectedAttachmentUrl);
     selectedAttachmentUrl = null;
@@ -599,12 +613,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const file = attachmentInput.files[0];
     if (!file) return;
     const extension = `.${file.name.split(".").pop().toLowerCase()}`;
-    const validType = ALLOWED_ATTACHMENT_TYPES.has(file.type) && [".jpg", ".jpeg", ".png"].includes(extension);
+    const validType = ALLOWED_ATTACHMENT_TYPES.has(file.type)
+  && ([".jpg", ".jpeg", ".png"].includes(extension) || (file.type === "video/mp4" && extension === ".mp4"));
     if (!validType) {
       attachmentInput.value = "";
       selectedAttachment = null;
       attachmentPreview.hidden = true;
-      attachmentStatus.textContent = "Choose a JPG, JPEG, or PNG image.";
+      attachmentStatus.textContent = "Choose a JPG, JPEG, PNG or MP4 file.";
       return;
     }
     if (file.size > MAX_ATTACHMENT_SIZE) {
@@ -616,9 +631,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     selectedAttachment = file;
     if (selectedAttachmentUrl) URL.revokeObjectURL(selectedAttachmentUrl);
-    selectedAttachmentUrl = file.type.startsWith("image/") ? URL.createObjectURL(file) : null;
-    attachmentPreviewImage.hidden = !selectedAttachmentUrl;
+    selectedAttachmentUrl = URL.createObjectURL(file);
+    attachmentPreviewImage.hidden = file.type === "video/mp4";
     if (selectedAttachmentUrl) attachmentPreviewImage.src = selectedAttachmentUrl;
+    attachmentPreviewVideo.hidden = file.type !== "video/mp4";
+    if (file.type === "video/mp4") attachmentPreviewVideo.src = selectedAttachmentUrl;
+    else {
+	attachmentPreviewVideo.pause();
+	attachmentPreviewVideo.removeAttribute("src");
+	attachmentPreviewVideo.load();
+    }
     attachmentPreviewName.textContent = file.name;
     attachmentPreview.hidden = false;
     attachmentStatus.textContent = file.type.startsWith("image/") ? "" : `${file.name} selected`;
@@ -668,6 +690,10 @@ document.addEventListener("DOMContentLoaded", () => {
     attachmentInput.value = "";
     selectedAttachment = null;
     attachmentPreview.hidden = true;
+    attachmentPreviewVideo.pause();
+    attachmentPreviewVideo.removeAttribute("src");
+    attachmentPreviewVideo.load();
+    attachmentPreviewVideo.hidden = true;
     if (selectedAttachmentUrl) URL.revokeObjectURL(selectedAttachmentUrl);
     selectedAttachmentUrl = null;
     attachmentStatus.textContent = "";

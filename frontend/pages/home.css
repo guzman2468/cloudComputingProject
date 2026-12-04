@@ -636,6 +636,15 @@ input::placeholder {
   object-fit: cover;
 }
 
+.message-attachment video {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  max-height: 380px;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
 .message-row.sent .message-bubble {
   color: var(--text);
   background: var(--accent);
